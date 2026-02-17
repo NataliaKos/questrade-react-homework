@@ -7,8 +7,12 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 
 const validationSchema = Yup.object().shape({
-  name: Yup.string().min(4, 'name must be at least 4 characters'),
-  prize: Yup.string().min(4, 'prize must be at least 4 characters'),
+  name: Yup.string()
+  .min(4, 'name must be at least 4 characters')
+  .required('name must be at least 4 characters'),
+  prize: Yup.string()
+  .min(4, 'prize must be at least 4 characters')
+  .required('prize must be at least 4 characters'),
 });
 
 const fabStyle = {
