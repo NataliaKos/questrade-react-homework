@@ -28,6 +28,13 @@ const dialogActionsStyle = {
 
 function App() {
   const [openAddLotteryModal, setOpenAddLotteryModal] = React.useState(false);
+  const [loading, setLoading] = React.useState(false);
+  React.useEffect(() => {
+    const timeout = setTimeout(() => {
+      setLoading(false);
+    }, 2000);
+    return () => clearTimeout(timeout);
+  });
 
   const handleClickOpenModal = () => {
     setOpenAddLotteryModal(true);
@@ -44,6 +51,7 @@ function App() {
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
+      setLoading(true);
       console.log(values);
     },
   });
@@ -93,7 +101,7 @@ function App() {
           </form>
         </DialogContent>
         <DialogActions sx={dialogActionsStyle}>
-          <Button type="submit" form="add-lottery-form">
+          <Button type="submit" form="add-lottery-form" loading={loading}>
             Add
           </Button>
         </DialogActions>
