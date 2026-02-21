@@ -2,7 +2,8 @@ import Fab from '@mui/material/Fab'
 import './App.css'
 import AddIcon from '@mui/icons-material/Add';
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, TextField, DialogActions, Button, Snackbar } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, TextField, DialogActions, Button, Snackbar, InputAdornment } from '@mui/material';
+import SearchIcon from '@mui/icons-material/Search';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import Lotteries from './Lotteries';
@@ -63,6 +64,7 @@ function App() {
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
   const [selectedLotteries, setSelectedLotteries] = React.useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = React.useState('');
 
   React.useEffect(() => {
     fetchLotteries();
@@ -113,6 +115,18 @@ function App() {
       setSelectedLotteries([...selectedLotteries, id]);
     }
   }
+
+  function handleSearchChange(event: React.ChangeEvent<HTMLInputElement>) {
+    setSearchQuery(event.target.value);
+  }
+
+  const filteredLotteries = lotteries.filter((lottery) => {
+    const query = searchQuery.toLowerCase();
+    return (
+      lottery.name.toLowerCase().includes(query) ||
+      lottery.prize.toLowerCase().includes(query)
+    );
+  });
 
   const registerFormik = useFormik({
     initialValues: {
@@ -172,17 +186,36 @@ function App() {
 
   return (
     <>
-      <div style={{ padding: '0px 80px', maxWidth: '100%', margin: '0 auto' }}>
+      <div style={{ padding: '40px 80px', maxWidth: '100%', margin: '0 auto' }}>
         <h1 style={{ fontSize: '32px', fontWeight: 400, marginBottom: '32px', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
           Lotteries <span style={{ fontSize: '24px' }}>⚅</span>
         </h1>
 
+        <div style={{ maxWidth: '400px', margin: '0 auto 32px' }}>
+          <TextField
+            fullWidth
+            variant="outlined"
+            placeholder="Search lotteries"
+            value={searchQuery}
+            onChange={handleSearchChange}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchIcon />
+                </InputAdornment>
+              ),
+            }}
+          />
+        </div>
+
         <Lotteries
-          lotteries={lotteries}
+          lotteries={filteredLotteries}
           isLoading={isLoading}
           error={error}
           selectedLotteries={selectedLotteries}
           onSelectLottery={handleSelectLottery}
+          isSearching={searchQuery.length > 0}
+          searchQuery={searchQuery}
         />
       </div>
 

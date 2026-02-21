@@ -17,10 +17,12 @@ interface LotteriesProps {
   readonly error: string | null;
   readonly selectedLotteries: string[];
   readonly onSelectLottery: (id: string) => void;
+  readonly isSearching?: boolean;
+  readonly searchQuery?: string;
 }
 
 function Lotteries(props: LotteriesProps) {
-  const { lotteries, isLoading, error, selectedLotteries, onSelectLottery } = props;
+  const { lotteries, isLoading, error, selectedLotteries, onSelectLottery, isSearching, searchQuery } = props;
 
   if (isLoading) {
     return (
@@ -39,11 +41,15 @@ function Lotteries(props: LotteriesProps) {
   }
 
   if (lotteries.length === 0) {
+    const message = isSearching 
+      ? `No search results for "${searchQuery}"` 
+      : 'There are no lotteries currently';
+    
     return (
-      <div style={{ textAlign: 'center', padding: '24px 32px' }}>
-        <div style={{ fontSize: '28px', marginBottom: '16px' }}>&#9785;</div>
-        <div style={{ color: '#000000', fontSize: '18px' }}>
-          There are no lotteries currently
+      <div style={{ textAlign: 'center', padding: '64px 32px' }}>
+        <div style={{ fontSize: '48px', marginBottom: '16px' }}>☹</div>
+        <div style={{ color: '#000000', fontSize: '14px' }}>
+          {message}
         </div>
       </div>
     );
