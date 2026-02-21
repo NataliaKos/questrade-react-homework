@@ -24,13 +24,19 @@ interface LotteryFormValues {
   prize: string;
 }
 
-const validationSchema = Yup.object().shape({
+const lotteryValidationSchema = Yup.object().shape({
   name: Yup.string()
   .min(4, 'name must be at least 4 characters')
   .required('name must be at least 4 characters'),
   prize: Yup.string()
   .min(4, 'prize must be at least 4 characters')
   .required('prize must be at least 4 characters'),
+});
+
+const registerValidationSchema = Yup.object().shape({
+  name: Yup.string()
+  .min(3, 'name must be at least 3 characters')
+  .required('name is required'),
 });
 
 const fabContainerStyle = {
@@ -48,8 +54,11 @@ const dialogActionsStyle = {
 
 function App() {
   const [openAddLotteryModal, setOpenAddLotteryModal] = React.useState(false);
+  const [openRegisterModal, setOpenRegisterModal] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [registerLoading, setRegisterLoading] = React.useState(false);
   const [openSnackbar, setOpenSnackbar] = React.useState(false);
+  const [snackbarMessage, setSnackbarMessage] = React.useState('');
   const [lotteries, setLotteries] = React.useState<Lottery[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -89,6 +98,14 @@ function App() {
     setOpenAddLotteryModal(false);
   };
 
+  const handleClickOpenRegisterModal = () => {
+    setOpenRegisterModal(true);
+  };
+
+  const handleCloseRegisterModal = () => {
+    setOpenRegisterModal(false);
+  };
+
   function handleSelectLottery(id: string) {
     if (selectedLotteries.includes(id)) {
       setSelectedLotteries(selectedLotteries.filter((lotteryId) => lotteryId !== id));
@@ -97,12 +114,31 @@ function App() {
     }
   }
 
-  const formik = useFormik<LotteryFormValues>({
+  const registerFormik = useFormik({
+    initialValues: {
+      name: '',
+    },
+    validationSchema: registerValidationSchema,
+    onSubmit: () => {
+      setRegisterLoading(true);
+
+      setTimeout(() => {
+        setOpenRegisterModal(false);
+        setSnackbarMessage('Registered to lotteries');
+        setOpenSnackbar(true);
+        registerFormik.resetForm();
+        setSelectedLotteries([]);
+        setRegisterLoading(false);
+      }, 1000);
+    },
+  });
+
+  const lotteryFormik = useFormik<LotteryFormValues>({
     initialValues: {
       name: '',
       prize: '',
     },
-    validationSchema: validationSchema,
+    validationSchema: lotteryValidationSchema,
     onSubmit: (values: LotteryFormValues) => {
       setLoading(true);
       fetch(`${API_URL}/lotteries`, {
@@ -121,8 +157,9 @@ function App() {
         return response.json();
       }).then((data) => {
         console.log(data);
+        setSnackbarMessage('Lottery added successfully');
         setOpenSnackbar(true);
-        formik.resetForm();
+        lotteryFormik.resetForm();
         fetchLotteries();
       }).catch((error) => {
         console.error('Error adding lottery:', error);
@@ -154,7 +191,7 @@ function App() {
           variant="extended"
           size="medium"
           color="default"
-          onClick={() => console.log('Register clicked')}
+          onClick={handleClickOpenRegisterModal}
           disabled={selectedLotteries.length === 0}
         >
           Register
@@ -169,7 +206,7 @@ function App() {
       <Dialog open={openAddLotteryModal} onClose={handleCloseModal}>
         <DialogTitle>Add a new lottery</DialogTitle>
         <DialogContent>
-          <form id="add-lottery-form" onSubmit={formik.handleSubmit}>
+          <form id="add-lottery-form" onSubmit={lotteryFormik.handleSubmit}>
             <TextField
               margin="dense"
               id="name"
@@ -178,11 +215,11 @@ function App() {
               type="text"
               fullWidth
               variant="standard"
-              value={formik.values.name}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.touched.name && Boolean(formik.errors.name)}
-              helperText={formik.touched.name && formik.errors.name}
+              value={lotteryFormik.values.name}
+              onChange={lotteryFormik.handleChange}
+              onBlur={lotteryFormik.handleBlur}
+              error={lotteryFormik.touched.name && Boolean(lotteryFormik.errors.name)}
+              helperText={lotteryFormik.touched.name && lotteryFormik.errors.name}
             />
 
             <TextField
@@ -193,11 +230,11 @@ function App() {
               type="text"
               fullWidth
               variant="standard"
-              value={formik.values.prize}
-              onChange={formik.handleChange}
-              onBlur={formik.handleBlur}
-              error={formik.touched.prize && Boolean(formik.errors.prize)}
-              helperText={formik.touched.prize && formik.errors.prize}
+              value={lotteryFormik.values.prize}
+              onChange={lotteryFormik.handleChange}
+              onBlur={lotteryFormik.handleBlur}
+              error={lotteryFormik.touched.prize && Boolean(lotteryFormik.errors.prize)}
+              helperText={lotteryFormik.touched.prize && lotteryFormik.errors.prize}
             />
           </form>
         </DialogContent>
@@ -206,12 +243,41 @@ function App() {
             Add
           </Button>
         </DialogActions>
-        <Snackbar
-          open={openSnackbar}
-          autoHideDuration={6000}
-          message="Lottery added successfully"
-        />
       </Dialog>
+
+      <Dialog open={openRegisterModal} onClose={handleCloseRegisterModal}>
+        <DialogTitle>Register for a lottery</DialogTitle>
+        <DialogContent>
+          <form id="register-form" onSubmit={registerFormik.handleSubmit}>
+            <TextField
+              margin="dense"
+              id="register-name"
+              name="name"
+              label="Enter your name"
+              type="text"
+              fullWidth
+              variant="standard"
+              value={registerFormik.values.name}
+              onChange={registerFormik.handleChange}
+              onBlur={registerFormik.handleBlur}
+              error={registerFormik.touched.name && Boolean(registerFormik.errors.name)}
+              helperText={registerFormik.touched.name && registerFormik.errors.name}
+            />
+          </form>
+        </DialogContent>
+        <DialogActions sx={dialogActionsStyle}>
+          <Button loading={registerLoading} type="submit" form="register-form">
+            Register
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Snackbar
+        open={openSnackbar}
+        autoHideDuration={6000}
+        onClose={() => setOpenSnackbar(false)}
+        message={snackbarMessage}
+      />
     </>
   )
 }
