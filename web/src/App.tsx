@@ -5,8 +5,21 @@ import React from 'react';
 import { Dialog, DialogTitle, DialogContent, TextField, DialogActions, Button, Snackbar } from '@mui/material';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+import Lotteries from './Lotteries';
+
+const API_URL = import.meta.env.VITE_API_URL;
+
+type Status = 'running' | 'finished';
 
 interface Lottery {
+  id: string;
+  name: string;
+  prize: string;
+  type: string;
+  status: Status;
+}
+
+interface LotteryFormValues {
   name: string;
   prize: string;
 }
@@ -35,12 +48,35 @@ function App() {
   const [openAddLotteryModal, setOpenAddLotteryModal] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [openSnackbar, setOpenSnackbar] = React.useState(false);
+  const [lotteries, setLotteries] = React.useState<Lottery[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [error, setError] = React.useState<string | null>(null);
+
   React.useEffect(() => {
-    const timeout = setTimeout(() => {
-      setLoading(false);
-    }, 2000);
-    return () => clearTimeout(timeout);
-  });
+    fetchLotteries();
+  }, []);
+
+  function fetchLotteries() {
+    setIsLoading(true);
+    setError(null);
+    
+    fetch(`${API_URL}/lotteries`)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error('Failed to fetch lotteries');
+        }
+        return response.json();
+      })
+      .then((data: Lottery[]) => {
+        setLotteries(data);
+        setIsLoading(false);
+      })
+      .catch((err) => {
+        console.error('Error fetching lotteries:', err);
+        setError('Failed to load lotteries. Please try again.');
+        setIsLoading(false);
+      });
+  }
 
   const handleClickOpenModal = () => {
     setOpenAddLotteryModal(true);
@@ -50,22 +86,52 @@ function App() {
     setOpenAddLotteryModal(false);
   };
 
-  const formik = useFormik({
+  const formik = useFormik<LotteryFormValues>({
     initialValues: {
       name: '',
       prize: '',
     },
     validationSchema: validationSchema,
-    onSubmit: (values: Lottery) => {
+    onSubmit: (values: LotteryFormValues) => {
       setLoading(true);
-      setOpenAddLotteryModal(false);
-      setOpenSnackbar(true);
-      console.log(values);
+      fetch(`${API_URL}/lotteries`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...values,
+          type: 'simple',
+        }),
+      }).then((response) => {
+        if (!response.ok) {
+          throw new Error('Failed to add lottery');
+        }
+        return response.json();
+      }).then((data) => {
+        console.log(data);
+        setOpenSnackbar(true);
+        formik.resetForm();
+        fetchLotteries();
+      }).catch((error) => {
+        console.error('Error adding lottery:', error);
+      }).finally(() => {
+        setLoading(false);
+        setOpenAddLotteryModal(false);
+      });
     },
   });
 
   return (
     <>
+      <div style={{ padding: '0px 80px', maxWidth: '100%', margin: '0 auto' }}>
+        <h1 style={{ fontSize: '32px', fontWeight: 400, marginBottom: '32px', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+          Lotteries <span style={{ fontSize: '24px' }}>⚅</span>
+        </h1>
+
+        <Lotteries lotteries={lotteries} isLoading={isLoading} error={error} />
+      </div>
+
       <Fab variant="extended" size="small" color="primary" sx={fabStyle} onClick={handleClickOpenModal}>
         <AddIcon sx={{ mr: 1 }} />
         Add Lottery
