@@ -2,9 +2,14 @@ import Fab from '@mui/material/Fab'
 import './App.css'
 import AddIcon from '@mui/icons-material/Add';
 import React from 'react';
-import { Dialog, DialogTitle, DialogContent, TextField, DialogActions, Button } from '@mui/material';
+import { Dialog, DialogTitle, DialogContent, TextField, DialogActions, Button, Snackbar } from '@mui/material';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+
+interface Lottery {
+  name: string;
+  prize: string;
+}
 
 const validationSchema = Yup.object().shape({
   name: Yup.string()
@@ -29,6 +34,7 @@ const dialogActionsStyle = {
 function App() {
   const [openAddLotteryModal, setOpenAddLotteryModal] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
+  const [openSnackbar, setOpenSnackbar] = React.useState(false);
   React.useEffect(() => {
     const timeout = setTimeout(() => {
       setLoading(false);
@@ -50,8 +56,10 @@ function App() {
       prize: '',
     },
     validationSchema: validationSchema,
-    onSubmit: (values) => {
+    onSubmit: (values: Lottery) => {
       setLoading(true);
+      setOpenAddLotteryModal(false);
+      setOpenSnackbar(true);
       console.log(values);
     },
   });
@@ -68,7 +76,6 @@ function App() {
         <DialogContent>
           <form id="add-lottery-form" onSubmit={formik.handleSubmit}>
             <TextField
-              autoFocus
               margin="dense"
               id="name"
               name="name"
@@ -84,7 +91,6 @@ function App() {
             />
 
             <TextField
-              autoFocus
               margin="dense"
               id="prize"
               name="prize"
@@ -101,10 +107,15 @@ function App() {
           </form>
         </DialogContent>
         <DialogActions sx={dialogActionsStyle}>
-          <Button type="submit" form="add-lottery-form" loading={loading}>
+          <Button loading={loading} type="submit" form="add-lottery-form">
             Add
           </Button>
         </DialogActions>
+        <Snackbar
+          open={openSnackbar}
+          autoHideDuration={6000}
+          message="Lottery added successfully"
+        />
       </Dialog>
     </>
   )
