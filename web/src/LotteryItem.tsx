@@ -10,15 +10,27 @@ interface Lottery {
 
 interface LotteryItemProps {
   readonly lottery: Lottery;
+  readonly isSelected: boolean;
+  readonly onSelect: (id: string) => void;
 }
 
 function LotteryItem(props: LotteryItemProps) {
-  const { lottery } = props;
+  const { lottery, isSelected, onSelect } = props;
+
+  function handleClick() {
+    onSelect(lottery.id);
+  }
+
+  function handleKeyPress(event: React.KeyboardEvent) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      onSelect(lottery.id);
+    }
+  }
 
   const itemStyle = {
-    border: '1px solid #e0e0e0',
+    border: isSelected ? '2px solid #1976d2' : '1px solid #e0e0e0',
     borderRadius: '8px',
-    padding: '24px',
+    padding: isSelected ? '23px' : '24px',
     backgroundColor: '#ffffff',
     boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
     cursor: 'pointer',
@@ -58,7 +70,7 @@ function LotteryItem(props: LotteryItemProps) {
   };
 
   return (
-    <div style={itemStyle}>
+    <div style={itemStyle} onClick={handleClick} onKeyDown={handleKeyPress} role="button" tabIndex={0}>
       <div style={iconStyle}>↻</div>
       <h4 style={nameStyle}>{lottery.name}</h4>
       <div style={prizeStyle}>{lottery.prize}</div>

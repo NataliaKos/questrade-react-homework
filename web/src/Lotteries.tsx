@@ -15,10 +15,12 @@ interface LotteriesProps {
   readonly lotteries: Lottery[];
   readonly isLoading: boolean;
   readonly error: string | null;
+  readonly selectedLotteries: string[];
+  readonly onSelectLottery: (id: string) => void;
 }
 
 function Lotteries(props: LotteriesProps) {
-  const { lotteries, isLoading, error } = props;
+  const { lotteries, isLoading, error, selectedLotteries, onSelectLottery } = props;
 
   if (isLoading) {
     return (
@@ -57,7 +59,14 @@ function Lotteries(props: LotteriesProps) {
   return (
     <div style={gridStyle}>
       {lotteries.map((lottery) => {
-        return <LotteryItem key={lottery.id} lottery={lottery} />;
+        return (
+          <LotteryItem
+            key={lottery.id}
+            lottery={lottery}
+            isSelected={selectedLotteries.includes(lottery.id)}
+            onSelect={onSelectLottery}
+          />
+        );
       })}
     </div>
   );

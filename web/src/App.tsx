@@ -33,11 +33,13 @@ const validationSchema = Yup.object().shape({
   .required('prize must be at least 4 characters'),
 });
 
-const fabStyle = {
-  position: 'absolute',
-  bottom: 16,
-  right: 16,
-  padding: '0 16px 0 10px',
+const fabContainerStyle = {
+  position: 'fixed' as const,
+  bottom: 24,
+  right: 24,
+  display: 'flex',
+  gap: '12px',
+  alignItems: 'center',
 };
 
 const dialogActionsStyle = {
@@ -51,6 +53,7 @@ function App() {
   const [lotteries, setLotteries] = React.useState<Lottery[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
+  const [selectedLotteries, setSelectedLotteries] = React.useState<string[]>([]);
 
   React.useEffect(() => {
     fetchLotteries();
@@ -85,6 +88,14 @@ function App() {
   const handleCloseModal = () => {
     setOpenAddLotteryModal(false);
   };
+
+  function handleSelectLottery(id: string) {
+    if (selectedLotteries.includes(id)) {
+      setSelectedLotteries(selectedLotteries.filter((lotteryId) => lotteryId !== id));
+    } else {
+      setSelectedLotteries([...selectedLotteries, id]);
+    }
+  }
 
   const formik = useFormik<LotteryFormValues>({
     initialValues: {
@@ -129,13 +140,31 @@ function App() {
           Lotteries <span style={{ fontSize: '24px' }}>⚅</span>
         </h1>
 
-        <Lotteries lotteries={lotteries} isLoading={isLoading} error={error} />
+        <Lotteries
+          lotteries={lotteries}
+          isLoading={isLoading}
+          error={error}
+          selectedLotteries={selectedLotteries}
+          onSelectLottery={handleSelectLottery}
+        />
       </div>
 
-      <Fab variant="extended" size="small" color="primary" sx={fabStyle} onClick={handleClickOpenModal}>
-        <AddIcon sx={{ mr: 1 }} />
-        Add Lottery
-      </Fab>
+      <div style={fabContainerStyle}>
+        <Fab
+          variant="extended"
+          size="medium"
+          color="default"
+          onClick={() => console.log('Register clicked')}
+          disabled={selectedLotteries.length === 0}
+        >
+          Register
+        </Fab>
+
+        <Fab variant="extended" size="medium" color="primary" onClick={handleClickOpenModal}>
+          <AddIcon sx={{ mr: 1 }} />
+          Add Lottery
+        </Fab>
+      </div>
 
       <Dialog open={openAddLotteryModal} onClose={handleCloseModal}>
         <DialogTitle>Add a new lottery</DialogTitle>
